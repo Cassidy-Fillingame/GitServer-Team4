@@ -1,8 +1,0 @@
-{
-  "AssignmentSubmissions.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\miniGitHubProject\\AssignmentSubmissions.Api",
-  "AssignmentSubmissions.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\miniGitHubProject\\AssignmentSubmissions.Application",
-  "AssignmentSubmissions.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\miniGitHubProject\\AssignmentSubmissions.Contracts",
-  "AssignmentSubmissions.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\miniGitHubProject\\AssignmentSubmissions.Domain",
-  "AssignmentSubmissions.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\miniGitHubProject\\AssignmentSubmissions.Infrastructure",
-  "AssignmentSubmissions.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "C:\\miniGitHubProject\\AssignmentSubmissions.Web"
-}

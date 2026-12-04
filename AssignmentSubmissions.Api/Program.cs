@@ -35,7 +35,7 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddDbContext<AssignmentsDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseNpgsql(connectionString));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ISubmissionRepository, SubmissionRepository>();
 builder.Services.AddScoped<ISubmissionReviewService, SubmissionReviewService>();

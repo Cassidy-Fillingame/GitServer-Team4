@@ -4,17 +4,33 @@ A .NET 10 Minimal API and standalone Blazor WebAssembly UI for instructors to re
 
 ## Getting Started
 
-Requirements: .NET 10 SDK and SQL Server (LocalDB works on Windows).
+Requirements: .NET 10 SDK and PostgreSQL 16 or later.
 
-1. Configure the `ConnectionStrings:Assignments` connection string. A development LocalDB value is included in `AssignmentSubmissions.Api/appsettings.Development.json`; override it with user secrets or environment variables for your environment.
+1. Start the local PostgreSQL container. In PowerShell, set a local-only password and start the database:
+
+   ```powershell
+   $env:POSTGRES_PASSWORD = "choose-a-local-development-password"
+   docker compose up -d postgres
+   ```
+
+   Save the matching connection string in user secrets:
+
+   ```powershell
+   dotnet user-secrets init --project AssignmentSubmissions.Api
+   dotnet user-secrets set "ConnectionStrings:Assignments" "Host=localhost;Port=5432;Database=assignment_submissions;Username=assignment_submissions;Password=$env:POSTGRES_PASSWORD" --project AssignmentSubmissions.Api
+   ```
+
+   The compose setup binds PostgreSQL to localhost only and persists its data in a Docker volume. Do not reuse this development setup or password in production. For deployment, use the `ConnectionStrings__Assignments` environment variable and credentials configured for your environment.
 2. Configure `Authentication:Authority` and `Authentication:Audience` in the API to match your JWT issuer. Access tokens must contain the `Instructor` role.
 3. Configure `OIDC` (`Authority`, `ClientId`, `ResponseType`, and `ApiScope`) and `ApiUrl` in `AssignmentSubmissions.Web/wwwroot/appsettings.json`. Replace example values with your identity provider's values; the provider must issue the `Instructor` role claim, and the access token audience must match the API audience. Configure the API CORS origin to match the UI origin.
-4. Apply the EF Core migration:
+4. Install the EF Core command-line tool if needed, then apply the PostgreSQL schema migration:
 
    ```powershell
    dotnet tool install --global dotnet-ef --version 10.0.15
    dotnet ef database update --project AssignmentSubmissions.Infrastructure --startup-project AssignmentSubmissions.Api
    ```
+
+   These migrations target PostgreSQL. Existing SQL Server databases and their data are not converted automatically.
 
 5. Run the API:
 

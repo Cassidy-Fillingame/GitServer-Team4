@@ -214,7 +214,7 @@ public sealed class SubmissionApiFactory : WebApplicationFactory<Program>
         {
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:Assignments"] = "Server=(localdb)\\MSSQLLocalDB;Database=AssignmentSubmissionsTests",
+                ["ConnectionStrings:Assignments"] = "Host=localhost;Database=assignment_submissions_tests;Username=postgres;Password=unused",
                 ["Authentication:Authority"] = "https://issuer.example.test",
                 ["Authentication:Audience"] = "assignment-api"
             });

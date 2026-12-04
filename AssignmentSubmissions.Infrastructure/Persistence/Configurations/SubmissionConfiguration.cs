@@ -12,10 +12,6 @@ public sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submissio
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<Submission> builder)
     {
-        builder.ToTable(table =>
-            table.HasCheckConstraint(
-                "CK_Submissions_Content_MaxLength",
-                "DATALENGTH([Content]) <= 40000"));
         builder.HasKey(submission => submission.SubmissionId);
         builder.Property(submission => submission.Content).HasMaxLength(20_000).IsRequired();
         builder.Property(submission => submission.Status)
