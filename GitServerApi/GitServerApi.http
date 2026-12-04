@@ -1,0 +1,11 @@
+@GitServerApi_HostAddress = http://localhost:5199
+
+GET {{GitServerApi_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{GitServerApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

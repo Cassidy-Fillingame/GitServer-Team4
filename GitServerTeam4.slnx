@@ -1,2 +1,7 @@
 <Solution>
+  <Project Path="GitServerApi/GitServerApi.csproj" />
+  <Project Path="GitServerApplication/GitServerApplication.csproj" />
+  <Project Path="GitServerClient/GitServerClient.csproj" />
+  <Project Path="GitServerDomain/GitServerDomain.csproj" />
+  <Project Path="GitServerInfrastructure/GitServerInfrastructure.csproj" />
 </Solution>
