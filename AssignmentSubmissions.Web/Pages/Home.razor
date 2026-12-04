@@ -1,0 +1,268 @@
+@page "/"
+@attribute [Authorize(Roles = "Instructor")]
+@using AssignmentSubmissions.Contracts
+@using AssignmentSubmissions.Web.Services
+@inject SubmissionApiClient Api
+@inject ILogger<Home> Logger
+@implements IDisposable
+
+<PageTitle>Assignment submissions</PageTitle>
+
+<main class="submission-page">
+    <header class="page-header">
+        <p class="eyebrow">INSTRUCTOR WORKSPACE</p>
+        <h1>Assignment submissions</h1>
+        <p class="page-description">Review student work and open a submission to read its content.</p>
+    </header>
+
+    <section class="assignment-picker" aria-labelledby="assignment-label">
+        <label id="assignment-label" for="assignment-select">Assignment</label>
+        <select id="assignment-select"
+                @bind="SelectedAssignmentId"
+                @bind:after="LoadSubmissionsAsync"
+                disabled="@IsLoadingAssignments">
+            <option value="">Select an assignment</option>
+            @foreach (var assignment in Assignments)
+            {
+                <option value="@assignment.AssignmentId">@assignment.Title</option>
+            }
+        </select>
+    </section>
+
+    <SubmissionList @key="SelectedAssignmentId"
+                    Submissions="Submissions"
+                    HasSelectedAssignment="SelectedAssignmentId.HasValue"
+                    IsLoading="IsLoadingSubmissions"
+                    ErrorMessage="ErrorMessage"
+                    OnViewSubmission="OpenSubmission"
+                    OnViewHistory="OpenHistoryAsync"
+                    OnReviewSubmission="ReviewSubmissionAsync"
+                    ReviewingSubmissionId="ReviewingSubmissionId" />
+    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <p class="success-message" role="status">@SuccessMessage</p>
+    }
+</main>
+
+@if (SelectedSubmission is not null)
+{
+    <div class="dialog-backdrop" role="presentation" @onclick="CloseSubmission">
+        <section class="submission-dialog" role="dialog" aria-modal="true" aria-labelledby="submission-dialog-title" @onclick:stopPropagation="true">
+            <div class="dialog-header">
+                <div>
+                    <p class="eyebrow">SUBMISSION CONTENT</p>
+                    <h2 id="submission-dialog-title">@SelectedSubmission.StudentName</h2>
+                    <p class="dialog-meta">@FormatDate(SelectedSubmission.SubmittedAtUtc) · @SelectedSubmission.Status</p>
+                </div>
+                <button type="button" class="close-button" @onclick="CloseSubmission" aria-label="Close submission details">×</button>
+            </div>
+            <pre>@SelectedSubmission.Content</pre>
+        </section>
+    </div>
+}
+
+@if (HistorySubmission is not null)
+{
+    <SubmissionHistoryDialog StudentName="HistorySubmission.StudentName"
+                             Events="HistoryEvents"
+                             IsLoading="IsLoadingHistory"
+                             ErrorMessage="HistoryErrorMessage"
+                             OnClose="CloseHistory" />
+}
+
+@code {
+    private readonly CancellationTokenSource lifetime = new();
+    private CancellationTokenSource? activeSubmissionRequest;
+    private CancellationTokenSource? activeHistoryRequest;
+    private IReadOnlyList<AssignmentResponse> Assignments { get; set; } = Array.Empty<AssignmentResponse>();
+    private IReadOnlyList<SubmissionResponse> Submissions { get; set; } = Array.Empty<SubmissionResponse>();
+    private Guid? SelectedAssignmentId { get; set; }
+    private SubmissionResponse? SelectedSubmission { get; set; }
+    private SubmissionResponse? HistorySubmission { get; set; }
+    private IReadOnlyList<SubmissionHistoryResponse> HistoryEvents { get; set; } = Array.Empty<SubmissionHistoryResponse>();
+    private string? ErrorMessage { get; set; }
+    private string? HistoryErrorMessage { get; set; }
+    private string? SuccessMessage { get; set; }
+    private bool IsLoadingAssignments { get; set; }
+    private bool IsLoadingSubmissions { get; set; }
+    private bool IsLoadingHistory { get; set; }
+    private Guid? ReviewingSubmissionId { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            IsLoadingAssignments = true;
+            Assignments = await Api.GetAssignmentsAsync(lifetime.Token);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Unable to load assignments for the submission list");
+            ErrorMessage = "Assignments could not be loaded. Please try again.";
+        }
+        finally
+        {
+            IsLoadingAssignments = false;
+        }
+    }
+
+    private async Task LoadSubmissionsAsync()
+    {
+        Submissions = Array.Empty<SubmissionResponse>();
+        SelectedSubmission = null;
+        ErrorMessage = null;
+        SuccessMessage = null;
+
+        if (!SelectedAssignmentId.HasValue)
+        {
+            activeSubmissionRequest?.Cancel();
+            activeSubmissionRequest?.Dispose();
+            activeSubmissionRequest = null;
+            IsLoadingSubmissions = false;
+            return;
+        }
+
+        await RefreshSubmissionsAsync(SelectedAssignmentId.Value, afterReview: false);
+    }
+
+    private async Task ReviewSubmissionAsync(SubmissionResponse submission)
+    {
+        if (ReviewingSubmissionId.HasValue)
+        {
+            return;
+        }
+
+        ErrorMessage = null;
+        SuccessMessage = null;
+        ReviewingSubmissionId = submission.SubmissionId;
+        var assignmentId = SelectedAssignmentId;
+
+        try
+        {
+            await Api.MarkAsReviewedAsync(submission.SubmissionId, lifetime.Token);
+            SuccessMessage = $"{submission.StudentName}'s submission was marked as reviewed.";
+
+            if (assignmentId.HasValue && SelectedAssignmentId == assignmentId)
+            {
+                await RefreshSubmissionsAsync(assignmentId.Value, afterReview: true);
+            }
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Unable to mark submission {SubmissionId} as reviewed", submission.SubmissionId);
+            ErrorMessage = "The submission could not be marked as reviewed. Please try again.";
+        }
+        finally
+        {
+            ReviewingSubmissionId = null;
+        }
+    }
+
+    private async Task RefreshSubmissionsAsync(Guid assignmentId, bool afterReview)
+    {
+        activeSubmissionRequest?.Cancel();
+        activeSubmissionRequest?.Dispose();
+        activeSubmissionRequest = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        var request = activeSubmissionRequest;
+
+        try
+        {
+            IsLoadingSubmissions = true;
+            Submissions = await Api.GetSubmissionsAsync(assignmentId, request.Token);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested || request.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Unable to refresh submissions for assignment {AssignmentId}", assignmentId);
+            ErrorMessage = afterReview
+                ? "The review was saved, but the submission list could not be refreshed."
+                : "Submissions could not be loaded. Please try again.";
+        }
+        finally
+        {
+            if (ReferenceEquals(activeSubmissionRequest, request))
+            {
+                IsLoadingSubmissions = false;
+                activeSubmissionRequest.Dispose();
+                activeSubmissionRequest = null;
+            }
+        }
+    }
+
+    private void OpenSubmission(SubmissionResponse submission)
+    {
+        SelectedSubmission = submission;
+    }
+
+    private void CloseSubmission()
+    {
+        SelectedSubmission = null;
+    }
+
+    private async Task OpenHistoryAsync(SubmissionResponse submission)
+    {
+        activeHistoryRequest?.Cancel();
+        activeHistoryRequest?.Dispose();
+        activeHistoryRequest = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        var request = activeHistoryRequest;
+        HistorySubmission = submission;
+        HistoryEvents = Array.Empty<SubmissionHistoryResponse>();
+        HistoryErrorMessage = null;
+
+        try
+        {
+            IsLoadingHistory = true;
+            HistoryEvents = await Api.GetHistoryAsync(submission.SubmissionId, request.Token);
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Unable to load history for submission {SubmissionId}", submission.SubmissionId);
+            HistoryErrorMessage = "Submission history could not be loaded. Please try again.";
+        }
+        finally
+        {
+            if (ReferenceEquals(activeHistoryRequest, request))
+            {
+                IsLoadingHistory = false;
+                activeHistoryRequest.Dispose();
+                activeHistoryRequest = null;
+            }
+        }
+    }
+
+    private void CloseHistory()
+    {
+        activeHistoryRequest?.Cancel();
+        activeHistoryRequest?.Dispose();
+        activeHistoryRequest = null;
+        HistorySubmission = null;
+        HistoryEvents = Array.Empty<SubmissionHistoryResponse>();
+        IsLoadingHistory = false;
+    }
+
+    private static string FormatDate(DateTimeOffset? value)
+    {
+        return value?.ToLocalTime().ToString("MMM d, yyyy h:mm tt") ?? "Not submitted";
+    }
+
+    public void Dispose()
+    {
+        activeSubmissionRequest?.Cancel();
+        activeSubmissionRequest?.Dispose();
+        activeHistoryRequest?.Cancel();
+        activeHistoryRequest?.Dispose();
+        lifetime.Cancel();
+        lifetime.Dispose();
+    }
+}

@@ -1,0 +1,131 @@
+@using AssignmentSubmissions.Contracts
+
+<section class="submission-list" aria-labelledby="submissions-heading">
+    <div class="list-heading">
+        <div>
+            <p class="eyebrow">WORK TO REVIEW</p>
+            <h2 id="submissions-heading">Submissions</h2>
+        </div>
+        @if (HasSelectedAssignment && !IsLoading && string.IsNullOrWhiteSpace(ErrorMessage) && Submissions.Count > 0)
+        {
+            <label class="search-box" for="student-search">
+                <span aria-hidden="true">⌕</span>
+                <input id="student-search"
+                       type="search"
+                       placeholder="Search students"
+                       aria-label="Search submissions by student name"
+                       @bind="SearchQuery"
+                       @bind:event="oninput" />
+            </label>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <p class="state-message error" role="alert">@ErrorMessage</p>
+    }
+    else if (IsLoading)
+    {
+        <p class="state-message" role="status">Loading submissions...</p>
+    }
+    else if (!HasSelectedAssignment)
+    {
+        <p class="state-message">Choose an assignment to display its submissions.</p>
+    }
+    else if (Submissions.Count == 0)
+    {
+        <p class="state-message">No submissions found for this assignment.</p>
+    }
+    else if (VisibleSubmissions.Count == 0)
+    {
+        <p class="state-message">No students match “@SearchQuery”.</p>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Submission date</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var submission in VisibleSubmissions)
+                    {
+                        <tr @key="submission.SubmissionId">
+                            <td class="student-name">@submission.StudentName</td>
+                            <td>@FormatDate(submission.SubmittedAtUtc)</td>
+                            <td><span class="status-badge">@submission.Status</span></td>
+                            <td class="action-cell">
+                                @if (string.Equals(submission.Status, SubmissionStatusNames.Reviewed, StringComparison.Ordinal))
+                                {
+                                    <span class="status-complete">Reviewed</span>
+                                }
+                                else
+                                {
+                                    <button type="button"
+                                            class="review-button"
+                                            disabled="@(ReviewingSubmissionId == submission.SubmissionId)"
+                                            @onclick="() => OnReviewSubmission.InvokeAsync(submission)">
+                                        @(ReviewingSubmissionId == submission.SubmissionId ? "Saving..." : "Review")
+                                    </button>
+                                }
+                                <button type="button" class="history-button" @onclick="() => OnViewHistory.InvokeAsync(submission)">
+                                    History
+                                </button>
+                                <button type="button" class="view-button" @onclick="() => OnViewSubmission.InvokeAsync(submission)">
+                                    View content
+                                    <span aria-hidden="true">→</span>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="result-count">@VisibleSubmissions.Count of @Submissions.Count submissions</p>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public IReadOnlyList<SubmissionResponse> Submissions { get; set; } = Array.Empty<SubmissionResponse>();
+
+    [Parameter]
+    public bool HasSelectedAssignment { get; set; }
+
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public EventCallback<SubmissionResponse> OnViewSubmission { get; set; }
+
+    [Parameter]
+    public EventCallback<SubmissionResponse> OnReviewSubmission { get; set; }
+
+    [Parameter]
+    public EventCallback<SubmissionResponse> OnViewHistory { get; set; }
+
+    [Parameter]
+    public Guid? ReviewingSubmissionId { get; set; }
+
+    private string SearchQuery { get; set; } = string.Empty;
+
+    private IReadOnlyList<SubmissionResponse> VisibleSubmissions =>
+        string.IsNullOrWhiteSpace(SearchQuery)
+            ? Submissions
+            : Submissions
+                .Where(submission => submission.StudentName.Contains(SearchQuery.Trim(), StringComparison.CurrentCultureIgnoreCase))
+                .ToArray();
+
+    private static string FormatDate(DateTimeOffset? value)
+    {
+        return value?.ToLocalTime().ToString("MMM d, yyyy h:mm tt") ?? "Not submitted";
+    }
+}

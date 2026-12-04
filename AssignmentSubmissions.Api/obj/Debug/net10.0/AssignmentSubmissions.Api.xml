@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>AssignmentSubmissions.Api</name>
+    </assembly>
+    <members>
+        <member name="T:AssignmentSubmissions.Api.Endpoints.SubmissionEndpoints">
+            <summary>
+            Registers instructor submission endpoints.
+            </summary>
+        </member>
+        <member name="M:AssignmentSubmissions.Api.Endpoints.SubmissionEndpoints.MapSubmissionEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)">
+            <summary>
+            Maps the endpoint that retrieves submissions for an assignment.
+            </summary>
+            <param name="endpoints">The application's endpoint route builder.</param>
+            <returns>The endpoint route builder.</returns>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Entry point type exposed for API hosting and integration tests.
+            </summary>
+        </member>
+    </members>
+</doc>

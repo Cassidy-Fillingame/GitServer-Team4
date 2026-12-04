@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>AssignmentSubmissions.Contracts</name>
+    </assembly>
+    <members>
+        <member name="T:AssignmentSubmissions.Contracts.AssignmentResponse">
+            <summary>
+            An assignment option returned for submission review.
+            </summary>
+            <param name="AssignmentId">The assignment identifier.</param>
+            <param name="Title">The assignment title.</param>
+        </member>
+        <member name="M:AssignmentSubmissions.Contracts.AssignmentResponse.#ctor(System.Guid,System.String)">
+            <summary>
+            An assignment option returned for submission review.
+            </summary>
+            <param name="AssignmentId">The assignment identifier.</param>
+            <param name="Title">The assignment title.</param>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.AssignmentResponse.AssignmentId">
+            <summary>The assignment identifier.</summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.AssignmentResponse.Title">
+            <summary>The assignment title.</summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Contracts.SubmissionHistoryResponse">
+            <summary>
+            A submission lifecycle event returned to an instructor.
+            </summary>
+            <param name="SubmissionHistoryEventId">The history event identifier.</param>
+            <param name="EventType">The type of lifecycle event.</param>
+            <param name="TimestampUtc">The event timestamp in UTC.</param>
+            <param name="Description">A human-readable event description.</param>
+        </member>
+        <member name="M:AssignmentSubmissions.Contracts.SubmissionHistoryResponse.#ctor(System.Guid,System.String,System.DateTimeOffset,System.String)">
+            <summary>
+            A submission lifecycle event returned to an instructor.
+            </summary>
+            <param name="SubmissionHistoryEventId">The history event identifier.</param>
+            <param name="EventType">The type of lifecycle event.</param>
+            <param name="TimestampUtc">The event timestamp in UTC.</param>
+            <param name="Description">A human-readable event description.</param>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionHistoryResponse.SubmissionHistoryEventId">
+            <summary>The history event identifier.</summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionHistoryResponse.EventType">
+            <summary>The type of lifecycle event.</summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionHistoryResponse.TimestampUtc">
+            <summary>The event timestamp in UTC.</summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionHistoryResponse.Description">
+            <summary>A human-readable event description.</summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Contracts.SubmissionResponse">
+            <summary>
+            Submission details returned to an instructor.
+            </summary>
+            <param name="SubmissionId">The submission identifier.</param>
+            <param name="StudentName">The submitting student's display name.</param>
+            <param name="SubmittedAtUtc">The UTC submission time, or null for a draft.</param>
+            <param name="Status">The submission status.</param>
+            <param name="Content">The submitted work content.</param>
+        </member>
+        <member name="M:AssignmentSubmissions.Contracts.SubmissionResponse.#ctor(System.Guid,System.String,System.Nullable{System.DateTimeOffset},System.String,System.String)">
+            <summary>
+            Submission details returned to an instructor.
+            </summary>
+            <param name="SubmissionId">The submission identifier.</param>
+            <param name="StudentName">The submitting student's display name.</param>
+            <param name="SubmittedAtUtc">The UTC submission time, or null for a draft.</param>
+            <param name="Status">The submission status.</param>
+            <param name="Content">The submitted work content.</param>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionResponse.SubmissionId">
+            <summary>The submission identifier.</summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionResponse.StudentName">
+            <summary>The submitting student's display name.</summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionResponse.SubmittedAtUtc">
+            <summary>The UTC submission time, or null for a draft.</summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionResponse.Status">
+            <summary>The submission status.</summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Contracts.SubmissionResponse.Content">
+            <summary>The submitted work content.</summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Contracts.SubmissionStatusNames">
+            <summary>
+            String values used when representing submission statuses in API responses.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Contracts.SubmissionStatusNames.Reviewed">
+            <summary>
+            The status assigned after an instructor reviews a submission.
+            </summary>
+        </member>
+    </members>
+</doc>

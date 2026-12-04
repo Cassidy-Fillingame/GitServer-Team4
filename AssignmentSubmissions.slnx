@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="AssignmentSubmissions.Api/AssignmentSubmissions.Api.csproj" />
+  <Project Path="AssignmentSubmissions.Application/AssignmentSubmissions.Application.csproj" />
+  <Project Path="AssignmentSubmissions.Contracts/AssignmentSubmissions.Contracts.csproj" />
+  <Project Path="AssignmentSubmissions.Domain/AssignmentSubmissions.Domain.csproj" />
+  <Project Path="AssignmentSubmissions.Infrastructure/AssignmentSubmissions.Infrastructure.csproj" />
+  <Project Path="AssignmentSubmissions.Tests/AssignmentSubmissions.Tests.csproj" />
+  <Project Path="AssignmentSubmissions.Web/AssignmentSubmissions.Web.csproj" />
+</Solution>

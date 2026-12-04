@@ -1,0 +1,275 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>AssignmentSubmissions.Domain</name>
+    </assembly>
+    <members>
+        <member name="T:AssignmentSubmissions.Domain.Entities.Assignment">
+            <summary>
+            An assignment to which students can submit work.
+            </summary>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Entities.Assignment.#ctor(System.Guid,System.String)">
+            <summary>
+            Creates an assignment.
+            </summary>
+            <param name="assignmentId">The assignment identifier.</param>
+            <param name="title">The assignment title.</param>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Assignment.AssignmentId">
+            <summary>
+            Gets the assignment identifier.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Assignment.Title">
+            <summary>
+            Gets the assignment title.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Assignment.Submissions">
+            <summary>
+            Gets submissions associated with this assignment.
+            </summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Domain.Entities.Student">
+            <summary>
+            A student who may submit assignment work.
+            </summary>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Entities.Student.#ctor(System.Guid,System.String)">
+            <summary>
+            Creates a student.
+            </summary>
+            <param name="studentId">The student identifier.</param>
+            <param name="name">The student's display name.</param>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Student.StudentId">
+            <summary>
+            Gets the student identifier.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Student.Name">
+            <summary>
+            Gets the student's display name.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Student.Submissions">
+            <summary>
+            Gets submissions made by this student.
+            </summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Domain.Entities.Submission">
+            <summary>
+            A student's work for an assignment.
+            </summary>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Entities.Submission.#ctor(System.Guid,System.Guid,System.Guid,System.String,AssignmentSubmissions.Domain.Entities.SubmissionStatus,System.Nullable{System.DateTimeOffset})">
+            <summary>
+            Creates a submission record.
+            </summary>
+            <param name="submissionId">The submission identifier.</param>
+            <param name="assignmentId">The associated assignment identifier.</param>
+            <param name="studentId">The submitting student's identifier.</param>
+            <param name="content">The submitted work.</param>
+            <param name="status">The submission status.</param>
+            <param name="submittedAtUtc">The submission time, if the work was submitted.</param>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.SubmissionId">
+            <summary>
+            Gets the submission identifier.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.AssignmentId">
+            <summary>
+            Gets the associated assignment identifier.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.StudentId">
+            <summary>
+            Gets the submitting student's identifier.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.Content">
+            <summary>
+            Gets the submitted work.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.Status">
+            <summary>
+            Gets the submission status.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.SubmittedAtUtc">
+            <summary>
+            Gets the submission time in UTC, or <see langword="null"/> for a draft.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.HistoryEvents">
+            <summary>
+            Gets the immutable events recorded for this submission.
+            </summary>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Entities.Submission.MarkAsReviewed(System.DateTimeOffset)">
+            <summary>
+            Marks this submission as reviewed by an instructor.
+            </summary>
+            <param name="reviewedAtUtc">The UTC time when the instructor reviewed the submission.</param>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Entities.Submission.ModifyContent(System.String,System.DateTimeOffset)">
+            <summary>
+            Updates the submitted content and records a modification event.
+            </summary>
+            <param name="content">The updated submission content.</param>
+            <param name="modifiedAtUtc">The UTC time when the content was modified.</param>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.Assignment">
+            <summary>
+            Gets the associated assignment.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.Submission.Student">
+            <summary>
+            Gets the submitting student.
+            </summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent">
+            <summary>
+            An immutable lifecycle event associated with a submission.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent.MaximumDescriptionLength">
+            <summary>
+            The maximum length of an event description.
+            </summary>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent.#ctor(System.Guid,System.Guid,AssignmentSubmissions.Domain.Entities.SubmissionHistoryEventType,System.DateTimeOffset,System.String)">
+            <summary>
+            Creates a submission history event.
+            </summary>
+            <param name="submissionHistoryEventId">The history event identifier.</param>
+            <param name="submissionId">The submission identifier.</param>
+            <param name="eventType">The event type.</param>
+            <param name="timestampUtc">The event timestamp.</param>
+            <param name="description">A human-readable event description.</param>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent.SubmissionHistoryEventId">
+            <summary>
+            Gets the history event identifier.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent.SubmissionId">
+            <summary>
+            Gets the associated submission identifier.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent.EventType">
+            <summary>
+            Gets the event type.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent.TimestampUtc">
+            <summary>
+            Gets the UTC event timestamp.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent.Description">
+            <summary>
+            Gets the event description.
+            </summary>
+        </member>
+        <member name="P:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEvent.Submission">
+            <summary>
+            Gets the associated submission.
+            </summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEventType">
+            <summary>
+            The kind of event recorded for a submission.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEventType.Submitted">
+            <summary>
+            The student first submitted work.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEventType.Modified">
+            <summary>
+            The submission content was modified.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Domain.Entities.SubmissionHistoryEventType.Reviewed">
+            <summary>
+            An instructor reviewed the submission.
+            </summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Domain.Entities.SubmissionStatus">
+            <summary>
+            The lifecycle state of an assignment submission.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Domain.Entities.SubmissionStatus.Draft">
+            <summary>
+            Work has been saved but not submitted.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Domain.Entities.SubmissionStatus.Submitted">
+            <summary>
+            Work has been submitted for review.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Domain.Entities.SubmissionStatus.Graded">
+            <summary>
+            The submitted work has been graded.
+            </summary>
+        </member>
+        <member name="F:AssignmentSubmissions.Domain.Entities.SubmissionStatus.Reviewed">
+            <summary>
+            An instructor has reviewed the submission.
+            </summary>
+        </member>
+        <member name="T:AssignmentSubmissions.Domain.Repositories.ISubmissionRepository">
+            <summary>
+            Provides access to assignment submission records.
+            </summary>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Repositories.ISubmissionRepository.GetAssignmentsAsync(System.Threading.CancellationToken)">
+            <summary>
+            Gets all assignments available for submission review.
+            </summary>
+            <param name="cancellationToken">A token that can cancel the operation.</param>
+            <returns>The available assignments.</returns>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Repositories.ISubmissionRepository.AssignmentExistsAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Determines whether an assignment exists.
+            </summary>
+            <param name="assignmentId">The assignment identifier.</param>
+            <param name="cancellationToken">A token that can cancel the operation.</param>
+            <returns><see langword="true"/> if the assignment exists.</returns>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Repositories.ISubmissionRepository.GetByAssignmentAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets all submissions associated with an assignment.
+            </summary>
+            <param name="assignmentId">The assignment identifier.</param>
+            <param name="cancellationToken">A token that can cancel the operation.</param>
+            <returns>The associated submissions, including each student's details.</returns>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Repositories.ISubmissionRepository.MarkAsReviewedAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Marks a submission as reviewed and persists the status change.
+            </summary>
+            <param name="submissionId">The submission identifier.</param>
+            <param name="cancellationToken">A token that can cancel the operation.</param>
+            <returns><see langword="true"/> if the submission exists and was updated.</returns>
+        </member>
+        <member name="M:AssignmentSubmissions.Domain.Repositories.ISubmissionRepository.GetHistoryAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Gets the chronological history for a submission.
+            </summary>
+            <param name="submissionId">The submission identifier.</param>
+            <param name="cancellationToken">A token that can cancel the operation.</param>
+            <returns>The history events, or <see langword="null"/> if the submission does not exist.</returns>
+        </member>
+    </members>
+</doc>

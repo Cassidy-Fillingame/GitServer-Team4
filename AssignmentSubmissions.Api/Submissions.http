@@ -1,0 +1,18 @@
+@baseUrl = http://localhost:5243
+@assignmentId = 00000000-0000-0000-0000-000000000001
+@instructorToken = replace-with-instructor-access-token
+
+### Retrieve all submissions for an assignment
+GET {{baseUrl}}/api/submissions?assignmentId={{assignmentId}}
+Authorization: Bearer {{instructorToken}}
+Accept: application/json
+
+### Mark a submission as reviewed
+POST {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000000002/review
+Authorization: Bearer {{instructorToken}}
+
+### Retrieve a submission's chronological history
+GET {{baseUrl}}/api/submissions/00000000-0000-0000-0000-000000000002/history
+Authorization: Bearer {{instructorToken}}
+Accept: application/json
+
