@@ -4,4 +4,5 @@
   <Project Path="GitServerClient/GitServerClient.csproj" />
   <Project Path="GitServerDomain/GitServerDomain.csproj" />
   <Project Path="GitServerInfrastructure/GitServerInfrastructure.csproj" />
+  <Project Path="GitServerApi.Tests/GitServerApi.Tests.csproj" />
 </Solution>

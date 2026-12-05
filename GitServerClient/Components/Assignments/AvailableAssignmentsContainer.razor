@@ -1,0 +1,55 @@
+@using GitServerClient.Contracts
+
+<section aria-labelledby="available-assignments-title" aria-live="polite">
+    <h2 id="available-assignments-title" class="h3 mb-3">Available assignments</h2>
+
+    @if (IsLoading)
+    {
+        <div class="d-flex align-items-center gap-2" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Loading assignments...</span>
+        </div>
+    }
+    else if (ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">
+            <p class="mb-2">@ErrorMessage</p>
+            <button type="button" class="btn btn-outline-danger" @onclick="OnRetry">
+                Try again
+            </button>
+        </div>
+    }
+    else if (Assignments.Count == 0)
+    {
+        <p class="alert alert-info" role="status">There are no active assignments right now.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-lg-2 g-3">
+            @foreach (var assignment in Assignments)
+            {
+                <div class="col" @key="assignment.AssignmentId">
+                    <AssignmentListItemCard Assignment="@assignment" />
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    /// <summary>Assignments returned by the dashboard API request.</summary>
+    [Parameter]
+    public IReadOnlyList<AssignmentListItem> Assignments { get; set; } = Array.Empty<AssignmentListItem>();
+
+    /// <summary>Whether the dashboard is waiting for assignments.</summary>
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    /// <summary>A user-safe error to display when loading fails.</summary>
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    /// <summary>Invoked when the user requests another attempt after an error.</summary>
+    [Parameter]
+    public EventCallback OnRetry { get; set; }
+}

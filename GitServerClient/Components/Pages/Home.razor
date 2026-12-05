@@ -1,7 +1,81 @@
-﻿@page "/"
+@page "/"
+@attribute [StreamRendering]
+@implements IDisposable
+@using System.Text.Json
+@using GitServerClient.Components.Assignments
+@using GitServerClient.Contracts
+@using GitServerClient.Services
+@inject AssignmentsApiClient AssignmentsApiClient
+@inject ILogger<Home> Logger
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Student Dashboard</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Student Dashboard</h1>
+<p>Review assignments that are currently available to complete.</p>
 
-Welcome to your new app.
+<AvailableAssignmentsContainer
+    Assignments="@assignments"
+    IsLoading="@isLoading"
+    ErrorMessage="@errorMessage"
+    OnRetry="@RetryAsync" />
+
+@code {
+    private readonly CancellationTokenSource lifetimeCancellation = new();
+    private IReadOnlyList<AssignmentListItem> assignments = Array.Empty<AssignmentListItem>();
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override Task OnInitializedAsync()
+    {
+        return LoadAssignmentsAsync(lifetimeCancellation.Token);
+    }
+
+    private Task RetryAsync()
+    {
+        return LoadAssignmentsAsync(lifetimeCancellation.Token);
+    }
+
+    private async Task LoadAssignmentsAsync(CancellationToken cancellationToken)
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            assignments = await AssignmentsApiClient.GetActiveAssignmentsAsync(cancellationToken);
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Failed to retrieve active assignments");
+            errorMessage = "Assignments could not be loaded. Check your connection and try again.";
+        }
+        catch (JsonException exception)
+        {
+            Logger.LogError(exception, "The assignments API returned invalid JSON");
+            errorMessage = "Assignments could not be loaded. Please try again.";
+        }
+        catch (InvalidDataException exception)
+        {
+            Logger.LogError(exception, "The assignments API returned an empty response");
+            errorMessage = "Assignments could not be loaded. Please try again.";
+        }
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            Logger.LogWarning(exception, "The active assignments request timed out");
+            errorMessage = "Loading assignments timed out. Please try again.";
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        lifetimeCancellation.Cancel();
+        lifetimeCancellation.Dispose();
+    }
+}

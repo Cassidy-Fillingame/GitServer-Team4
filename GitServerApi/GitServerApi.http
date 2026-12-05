@@ -1,4 +1,5 @@
 @GitServerApi_HostAddress = http://localhost:5199
+@assignmentId = c70fb2d3-68ad-45d0-96d2-8feb69ad5747
 
 GET {{GitServerApi_HostAddress}}/openapi/v1.json
 Accept: application/json
@@ -7,5 +8,49 @@ Accept: application/json
 
 GET {{GitServerApi_HostAddress}}/weatherforecast/
 Accept: application/json
+
+###
+
+GET {{GitServerApi_HostAddress}}/api/assignments
+Accept: application/json
+
+###
+
+GET {{GitServerApi_HostAddress}}/api/assignments/{{assignmentId}}
+Accept: application/json
+
+###
+
+POST {{GitServerApi_HostAddress}}/api/assignments
+Content-Type: application/json
+
+{
+  "name": "Sprint Retrospective",
+  "description": "Review the team's progress and document improvement actions.",
+  "dueDate": "2026-12-18T17:00:00-05:00"
+}
+
+###
+
+# Expected: 409 Conflict because the name above already exists after trimming and case normalization.
+POST {{GitServerApi_HostAddress}}/api/assignments
+Content-Type: application/json
+
+{
+  "name": "  sprint retrospective  ",
+  "description": "A duplicate assignment name.",
+  "dueDate": "2026-12-18T17:00:00-05:00"
+}
+
+###
+
+POST {{GitServerApi_HostAddress}}/api/assignments
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "description": "A whitespace-only name should be rejected.",
+  "dueDate": "2026-12-18T17:00:00-05:00"
+}
 
 ###
