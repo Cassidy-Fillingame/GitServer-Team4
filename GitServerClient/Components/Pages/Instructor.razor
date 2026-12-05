@@ -1,0 +1,151 @@
+@page "/instructor"
+@rendermode InteractiveServer
+@implements IDisposable
+@using System.ComponentModel.DataAnnotations
+@using System.Text.Json
+@using GitServerClient.Contracts
+@using GitServerClient.Services
+@inject AssignmentsApiClient AssignmentsApiClient
+@inject ILogger<Instructor> Logger
+
+<PageTitle>Instructor Dashboard</PageTitle>
+
+<h1>Instructor Dashboard</h1>
+<p>Create assignments for students to complete.</p>
+
+<section aria-labelledby="create-assignment-title">
+    <h2 id="create-assignment-title" class="h3 mb-3">Create an assignment</h2>
+
+    @if (successMessage is not null)
+    {
+        <div class="alert alert-success" role="status">@successMessage</div>
+    }
+
+    @if (errorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+
+    <EditForm Model="@formModel" OnValidSubmit="@CreateAssignmentAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label for="assignment-name" class="form-label">Name</label>
+            <InputText id="assignment-name" class="form-control" @bind-Value="formModel.Name" />
+            <ValidationMessage For="@(() => formModel.Name)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="assignment-description" class="form-label">Description</label>
+            <InputTextArea id="assignment-description" class="form-control" @bind-Value="formModel.Description" />
+            <ValidationMessage For="@(() => formModel.Description)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="assignment-due-date" class="form-label">Due date and time</label>
+            <InputDate id="assignment-due-date"
+                       class="form-control"
+                       Type="InputDateType.DateTimeLocal"
+                       @bind-Value="formModel.DueDate" />
+            <ValidationMessage For="@(() => formModel.DueDate)" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@isSubmitting">
+            @if (isSubmitting)
+            {
+                <span>Creating...</span>
+            }
+            else
+            {
+                <span>Create assignment</span>
+            }
+        </button>
+    </EditForm>
+</section>
+
+@code {
+    private readonly CancellationTokenSource lifetimeCancellation = new();
+    private AssignmentFormModel formModel = new();
+    private bool isSubmitting;
+    private string? successMessage;
+    private string? errorMessage;
+
+    private async Task CreateAssignmentAsync()
+    {
+        isSubmitting = true;
+        successMessage = null;
+        errorMessage = null;
+
+        try
+        {
+            if (formModel.DueDate is not { } dueDate)
+            {
+                errorMessage = "A due date and time is required.";
+                return;
+            }
+
+            var assignment = await AssignmentsApiClient.CreateAssignmentAsync(
+                new CreateAssignmentRequest
+                {
+                    Name = formModel.Name,
+                    Description = formModel.Description,
+                    DueDate = dueDate
+                },
+                lifetimeCancellation.Token);
+
+            Logger.LogInformation(
+                "Created assignment {AssignmentId} from the instructor dashboard",
+                assignment.AssignmentId);
+            successMessage = $"Assignment \"{assignment.Name}\" was created.";
+            formModel = new AssignmentFormModel();
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogError(exception, "Failed to create an assignment");
+            errorMessage = exception.StatusCode == System.Net.HttpStatusCode.Conflict
+                ? "An assignment with that name already exists."
+                : "The assignment could not be created. Check your connection and try again.";
+        }
+        catch (JsonException exception)
+        {
+            Logger.LogError(exception, "The assignments API returned invalid JSON after creation");
+            errorMessage = "The assignment could not be created. Please try again.";
+        }
+        catch (InvalidDataException exception)
+        {
+            Logger.LogError(exception, "The assignments API returned an empty creation response");
+            errorMessage = "The assignment could not be created. Please try again.";
+        }
+        catch (OperationCanceledException exception) when (!lifetimeCancellation.IsCancellationRequested)
+        {
+            Logger.LogWarning(exception, "The assignment creation request timed out");
+            errorMessage = "Creating the assignment timed out. Please try again.";
+        }
+        catch (OperationCanceledException) when (lifetimeCancellation.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        lifetimeCancellation.Cancel();
+        lifetimeCancellation.Dispose();
+    }
+
+    private sealed class AssignmentFormModel
+    {
+        [Required]
+        public string Name { get; set; } = string.Empty;
+
+        [Required]
+        public string Description { get; set; } = string.Empty;
+
+        [Required]
+        public DateTimeOffset? DueDate { get; set; }
+    }
+}

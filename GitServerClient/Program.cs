@@ -1,10 +1,25 @@
 using GitServerClient.Components;
+using GitServerClient.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+const string AssignmentApiBaseAddressConfigurationKey = "AssignmentApi:BaseAddress";
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+var assignmentApiBaseAddress = builder.Configuration.GetValue<Uri>(
+    AssignmentApiBaseAddressConfigurationKey);
+if (assignmentApiBaseAddress is null || !assignmentApiBaseAddress.IsAbsoluteUri)
+{
+    throw new InvalidOperationException(
+        $"Configuration value '{AssignmentApiBaseAddressConfigurationKey}' must be an absolute URI.");
+}
+
+builder.Services.AddHttpClient<AssignmentsApiClient>(client =>
+{
+    client.BaseAddress = assignmentApiBaseAddress;
+});
 
 var app = builder.Build();
 
@@ -23,3 +38,7 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+public partial class Program
+{
+}

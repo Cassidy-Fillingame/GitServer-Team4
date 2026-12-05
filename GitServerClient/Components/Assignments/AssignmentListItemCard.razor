@@ -1,0 +1,42 @@
+@using System.Globalization
+@using GitServerClient.Contracts
+
+<article class="card h-100" aria-labelledby="@headingId">
+    <div class="card-body">
+        <h3 id="@headingId" class="card-title h5">@DisplayName</h3>
+        <p class="card-text">
+            <span class="fw-semibold">Description:</span>
+            <span>@DisplayDescription</span>
+        </p>
+        <p class="card-text">
+            <strong>Due:</strong>
+            <time
+                datetime="@Assignment.DueDate.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)"
+                data-local-time>
+                @Assignment.DueDate.ToUniversalTime().ToString("u", CultureInfo.InvariantCulture) UTC
+            </time>
+        </p>
+    </div>
+</article>
+
+@code {
+    private const string NameFallback = "Assignment name unavailable";
+    private const string DescriptionFallback = "Description unavailable";
+
+    /// <summary>Assignment data to render.</summary>
+    [Parameter]
+    [EditorRequired]
+    public AssignmentListItem Assignment { get; set; } = default!;
+
+    private string headingId => $"assignment-heading-{Assignment.AssignmentId:N}";
+
+    private string DisplayName =>
+        string.IsNullOrWhiteSpace(Assignment.Name)
+            ? NameFallback
+            : Assignment.Name;
+
+    private string DisplayDescription =>
+        string.IsNullOrWhiteSpace(Assignment.Description)
+            ? DescriptionFallback
+            : Assignment.Description;
+}

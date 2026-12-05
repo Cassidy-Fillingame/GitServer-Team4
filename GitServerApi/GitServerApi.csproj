@@ -8,6 +8,15 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\GitServerApplication\GitServerApplication.csproj" />
+    <ProjectReference Include="..\GitServerDomain\GitServerDomain.csproj" />
+    <ProjectReference Include="..\GitServerInfrastructure\GitServerInfrastructure.csproj" />
+  </ItemGroup>
 </Project>
